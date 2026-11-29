@@ -135,6 +135,7 @@
    '("\\*MESSAGES\\*" "Output\\*$" "\\*Async Shell Command\\*" "\\*Compile-Log\\*" "\\*Man .*\\*" "\\*eldoc\\*" help-mode
      compilation-mode))
  '(python-indent-guess-indent-offset-verbose nil)
+ '(python-indent-offset 2)
  '(pyvenv-workon ".")
  '(read-extended-command-predicate 'command-completion-default-include-p)
  '(recentf-max-menu-items 50)
@@ -172,6 +173,7 @@
  '(smtpmail-smtp-service 587)
  '(speedbar-prefer-window t)
  '(speedbar-use-images nil)
+ '(standard-indent 2)
  '(switch-to-prev-buffer-skip t)
  '(tab-always-indent 'complete)
  '(truncate-string-ellipsis "…" t)

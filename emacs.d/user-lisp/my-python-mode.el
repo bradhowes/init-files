@@ -93,6 +93,7 @@ The comment is indented with PREFIX."
 ;;;###autoload
 (defun my/python-mode-hook ()
   "Custom hook for Python moode."
+  (setq python-indent-offset 2)
   (font-lock-mode t)
   (auto-fill-mode 1)
   (yas-minor-mode 1)

@@ -426,7 +426,7 @@
 ;; Requires:
 ;; - astyle -- brew install astyle
 ;; - cmakelang -- pip3 install cmakelang[YAML] (or pip3 install cmakelang pyyaml)
-;; - black -- pip3 install black
+;; - black -- pip3 install pycodestyle
 ;; - shfmt -- brew install shftm
 (use-package format-all
   :commands (format-all-mode)
@@ -447,7 +447,8 @@
                                                        ;; "--indent-continuation=1"
                                                        "--indent=spaces=2"))
                                         ("CMake" (cmake-format))
-                                        ("Python" (black))
+                                        ("Python" (pycodestyle "--indent-size=2"
+                                                               "--max-line-length=120"))
                                         ("Shell" (shfmt "-i" "2" "-ci" "-bn")))))
 
 (use-package git-timemachine)

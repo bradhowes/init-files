@@ -156,3 +156,5 @@ dx="/Users/bradhowes/.local/bin/dx"
 # shellcheck disable=SC1091
 [[ -r /Users/bradhowes/.traderepublic/dx-docker/env.sh ]] && . /Users/bradhowes/.traderepublic/dx-docker/env.sh
 # <<< dx docker <<<
+
+export PATH="$HOME/.local/bin:$PATH"

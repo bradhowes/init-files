@@ -1180,8 +1180,17 @@ disabled.
 ;;; Generated autoloads from my-hyphenate.el
 
 (autoload 'my/hyphenate-fill-paragraph "my-hyphenate"
-"Hyphenate region FROM to TO when filling." t)
+"Perform a hyphenated fill on the current paragraph.
+Relies on `fill-paragraph' to do the setup, and then
+`my/hyphenate-fill-paragraph' for the hyphenated filling." t)
 (register-definition-prefixes "my-hyphenate" '("my/hyphenate-"))
+
+
+
+;;; Generated autoloads from my-kotlin-mode.el
+
+(autoload 'my/kotlin-mode-hook "my-kotlin-mode"
+"Customize Kotlin mode.")
 
 
 ;;; End of scraped data
