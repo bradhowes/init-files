@@ -3,16 +3,23 @@
 ;;; Commentary:
 ;;; Code:
 
-(require 'my-fontify-braces)
+(require 'eglot)
 (require 'font-lock)
+(require 'my-fontify-braces)
+(require 'swift-mode)
 
-(use-package swift-mode
-  :ensure t)
+(defun my/swift-find-sourcekit-lsp ()
+  "Locate path to sourcekit-lsp executable."
+  (or (executable-find "sourcekit-lsp")
+      (and (eq system-type 'darwin)
+           (string-trim (shell-command-to-string "xcrun -f sourcekit-lsp")))
+      "/usr/local/swift/usr/bin/sourcekit-lsp"))
 
-;;;###autoload
 (defun my/swift-mode-hook ()
   "Custom Swift mode."
   (setq swift-mode:basic-offset 2)
+  (add-to-list 'eglot-server-programs `((swift-mode swift-ts-mode) ,(my/swift-find-sourcekit-lsp)))
+  (eglot-ensure)
   (my/fontify-braces)
   (font-lock-mode t)
   (show-paren-mode t))

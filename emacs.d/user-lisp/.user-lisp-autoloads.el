@@ -555,8 +555,7 @@ the right-edge of the screen, but may overlap with the middle frame.")
 
 ;;; Generated autoloads from my-swift-mode.el
 
-(autoload 'my/swift-mode-hook "my-swift-mode"
-"Custom Swift mode.")
+(register-definition-prefixes "my-swift-mode" '("my/swift-"))
 
 
 ;;; Generated autoloads from native-complete.el

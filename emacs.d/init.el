@@ -89,6 +89,7 @@
 (autoload 'ksh "my-shells")
 (autoload 'my/speedbar-mode-hook "my-speedbar")
 (autoload 'my/speedbar-toggle-view "my-speedbar")
+(autoload 'my/swift-mode-hook "my-swift-mode")
 (autoload 'my/htop "my-tops")
 (autoload 'my/yaml-ts-mode-hook "my-yaml-mode")
 (autoload 'my/yaml-ts-setup-hook "my-yaml-mode")
@@ -371,6 +372,9 @@
 
 (use-package doom-modeline
   :hook ((after-init . my/doom-modeline-setup)))
+
+(use-package editorconfig
+  :config (editorconfig-mode +1))
 
 (use-package elisp-mode
   :hook ((lisp-mode . my/lisp-mode-hook)
@@ -658,6 +662,12 @@ Bound to \\`C-x p s'.")
 
 (use-package subword
   :hook ((after-init . global-subword-mode)))
+
+(use-package swift-mode
+  :ensure t
+  :mode "\\.swift\\'"
+  :interpreter "swift"
+  :hook ((swift-mode . my/swift-mode-hook)))
 
 (use-package symbol-overlay
   :bind ( :map my/symbol-overlay-map
