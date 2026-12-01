@@ -133,28 +133,3 @@ export _ZO_RESOLVE_SYMLINKS=1
 # The next line enables shell command completion for gcloud.
 # shellcheck disable=SC1091
 [[ -f '/Users/howes/google-cloud-sdk/completion.zsh.inc' ]] && . '/Users/howes/google-cloud-sdk/completion.zsh.inc'
-
-# Work-related -- add GitHub SSL key
-if [[ -f "${HOME}/.ssh/id_ed25519" ]]; then
-  # Startup ssh-agent.
-  eval "$(ssh-agent -s)"
-  # Add the Github key. Use Apple keychain which holds the password to decrypt the ssh private key.
-  ssh-add -q --apple-use-keychain "${HOME}/.ssh/id_ed25519"
-fi
-
-mise="/Users/bradhowes/.local/bin/mise"
-[[ -f "${mise}" ]] && eval "$(${mise} activate zsh)"
-
-# dx shell completion
-dx="/Users/bradhowes/.local/bin/dx"
-[[ -f "${dx}" ]] && eval "$(${dx} completion zsh)"
-
-# shellcheck disable=SC1091
-[[ -f /Users/bradhowes/.traderepublic/ai-kit/ai-kit-env.sh ]] && . /Users/bradhowes/.traderepublic/ai-kit/ai-kit-env.sh
-# <<< dx ai-kit <<<
-
-# shellcheck disable=SC1091
-[[ -r /Users/bradhowes/.traderepublic/dx-docker/env.sh ]] && . /Users/bradhowes/.traderepublic/dx-docker/env.sh
-# <<< dx docker <<<
-
-export PATH="$HOME/.local/bin:$PATH"
