@@ -122,14 +122,15 @@
  '(ns-right-control-modifier 'hyper)
  '(package-selected-packages
    '(ace-window cape char-menu cmake-mode comment-tags compile-multi compile-multi-embark compile-multi-nerd-icons
-                consult-compile-multi consult-dir consult-eglot consult-multi-compile consult-notes consult-zoxide corfu
-                crux denote diff-hl dirvish doom-themes eldoc-box embark-consult esup exec-path-from-shell expand-region
-                fancy-compilation flymake-gradle flymake-shellcheck flyover format-all git-timemachine go-mode
-                gradle-mode helpful indent-bars inheritenv js2-mode keycast kkp kotlin-ts-mode language-id ligature
-                magit marginalia mode-line-bell multiple-cursors nerd-icons nerd-icons-completion nerd-icons-corfu
-                nerd-icons-dired nerd-icons-grep nerd-icons-xref orderless org-super-agenda osx-dictionary popper pyenv
-                pyvenv pyvenv-auto rg scratch-plus shrink-path symbol-overlay tempel tempel-collection ultra-scroll
-                vertico vundo ws-butler xclip yaml yaml-mode yasnippet yasnippet-snippets zoxide))
+                consult-compile-multi consult-dir consult-eglot consult-lsp consult-multi-compile consult-notes
+                consult-zoxide corfu crux denote diff-hl dirvish doom-themes eldoc-box embark-consult esup
+                exec-path-from-shell expand-region fancy-compilation flymake-gradle flymake-shellcheck flyover
+                format-all git-timemachine go-mode gradle-mode helpful hyperbole indent-bars inheritenv js2-mode keycast
+                kkp kotlin-ts-mode language-id ligature lsp-sourcekit lsp-ui magit marginalia mode-line-bell
+                multiple-cursors nerd-icons nerd-icons-completion nerd-icons-corfu nerd-icons-dired nerd-icons-grep
+                nerd-icons-xref orderless org-super-agenda osx-dictionary popper pyenv pyvenv pyvenv-auto rg
+                scratch-plus shrink-path swift-helpful symbol-overlay tempel tempel-collection ultra-scroll vertico
+                vundo ws-butler xclip yaml yaml-mode yasnippet yasnippet-snippets zoxide))
  '(popper-display-control 'user)
  '(popper-reference-buffers
    '("\\*MESSAGES\\*" "Output\\*$" "\\*Async Shell Command\\*" "\\*Compile-Log\\*" "\\*Man .*\\*" "\\*eldoc\\*" help-mode

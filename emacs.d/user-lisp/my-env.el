@@ -10,6 +10,7 @@
 
 (require 'info)
 (require 'my-constants)
+(require 'project)
 
 ;;;###autoload
 (defconst my/is-interactive (not noninteractive)
@@ -131,6 +132,13 @@ Creates the directory if it does not exist."
           Info-default-directory-list (append info-paths Info-default-directory-list))
 
     (my/add-trusted-content-directory (abbreviate-file-name (my/init-files)))
+
+    ;; TODO: this is probably better done via some project-related hook instead of using a private function.
+    ;; TODO: use `trust-manager' package to do this for us.
+    (project--read-project-list)
+    (dolist (proj project--list)
+      (my/add-trusted-content-directory (car proj)))
+
     (push (abbreviate-file-name (my/emacs.d)) trusted-content)
     (push (abbreviate-file-name (file-name-as-directory (file-name-concat (my/init-files) "shell/"))) trusted-content)
     (push (abbreviate-file-name (my/user-lisp)) trusted-content)

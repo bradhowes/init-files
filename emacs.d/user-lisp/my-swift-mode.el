@@ -3,10 +3,19 @@
 ;;; Commentary:
 ;;; Code:
 
-(require 'eglot)
+;; I'd much prefer to use eglot, but seems like others still prefer LSP...
+;; (require 'eglot)
+
 (require 'font-lock)
 (require 'my-fontify-braces)
 (require 'swift-mode)
+
+(use-package lsp-mode
+  :commands lsp
+  :ensure t)
+
+(use-package lsp-ui
+  :ensure t)
 
 (defun my/swift-find-sourcekit-lsp ()
   "Locate path to sourcekit-lsp executable."
@@ -15,14 +24,19 @@
            (string-trim (shell-command-to-string "xcrun -f sourcekit-lsp")))
       "/usr/local/swift/usr/bin/sourcekit-lsp"))
 
+(use-package lsp-sourcekit
+  :ensure t
+  :after lsp-mode
+  :custom (lsp-sourcekit-executable (my/swift-find-sourcekit-lsp)))
+
+;;;###autoload
 (defun my/swift-mode-hook ()
   "Custom Swift mode."
   (setq swift-mode:basic-offset 2)
-  (add-to-list 'eglot-server-programs `((swift-mode swift-ts-mode) ,(my/swift-find-sourcekit-lsp)))
-  (eglot-ensure)
   (my/fontify-braces)
   (font-lock-mode t)
-  (show-paren-mode t))
+  (show-paren-mode t)
+  (lsp))
 
 (provide 'my-swift-mode)
 ;;; my-swift-mode.el ends here

@@ -38,7 +38,6 @@
 (autoload 'my/nerd-icons-corfu-initialize "my-functions")
 (autoload 'my/reload-buffer "my-functions")
 (autoload 'my/set-mark-deactivate "my-functions")
-(autoload 'my/trusted-content-p "my-functions")
 (autoload 'my/ultra-scroll-initialize "my-functions")
 (autoload 'my/keycast-mode "my-keycast-mode")
 (autoload 'my/key-chord-mode-init "my-key-chord-mode-init")
@@ -135,9 +134,6 @@
 
 (defalias 'repl 'my/repl
   "Legacy alias to start Elisp read/eval/print loop in current window.")
-
-;; NOTE: for some reason, this may be breaking cape.
-;; (advice-add 'trusted-content-p :filter-return #'my/trusted-content-p)
 
 ;; Set this to `t` to debug issue involving the filenotify package
 (when nil
