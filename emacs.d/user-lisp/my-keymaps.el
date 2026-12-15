@@ -4,8 +4,11 @@
 ;;; Code:
 
 (require 'generator)
-(require 'key-chord)
+(require 'my-customizations)
 (require 'my-env)
+
+(if my/enable-key-chords
+    (require 'key-chord))
 
 (iter-defun my/take-two-iterator (values)
   "Iterator that yields a `cons' cell for every 2 items in VALUES."
@@ -44,13 +47,14 @@ DEFINITIONS is a sequence of string and command pairs given as a sequence."
 (defun my/emacs-chord-bind (keymap &rest definitions)
   "Apply chord binding DEFINITIONS in the given KEYMAP.
 DEFINITIONS is a sequence of string and command pairs given as a sequence."
-  (unless (zerop (% (length definitions) 2))
-    (error "Uneven number of chord+command pairs"))
-  (unless (keymapp keymap)
-    (error "Expected a `keymap' as first argument"))
-  (let ((iter (my/take-two-iterator definitions)))
-    (iter-do (pair iter)
-      (key-chord-define keymap (car pair) (cdr pair)))))
+  (when (and my/enable-key-chords (fboundp 'key-chord-define))
+    (unless (zerop (% (length definitions) 2))
+      (error "Uneven number of chord+command pairs"))
+    (unless (keymapp keymap)
+      (error "Expected a `keymap' as first argument"))
+    (let ((iter (my/take-two-iterator definitions)))
+      (iter-do (pair iter)
+        (key-chord-define keymap (car pair) (cdr pair))))))
 
 ;;;###autoload
 (defun my/dired-jumps-bind (keymap defs)

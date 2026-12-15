@@ -24,7 +24,7 @@
           project-switch-commands '((project-find-dir "Dired" ?d)
                                     (project-eshell "Eshell" ?e)
                                     (project-find-file "File" ?f)
-                                    (magit-project-status "Magit" ?g)
+                                    (magit-project-status "Magit" ?m)
                                     (project-find-regexp "Rg" ?r)
                                     (my/project-root "Root" ?t)
                                     (project-any-command "Other" ?z))))

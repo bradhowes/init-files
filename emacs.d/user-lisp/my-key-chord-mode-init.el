@@ -5,10 +5,11 @@
 
 (require 'my-customizations)
 
-(use-package key-chord
-  ;; :vc (:url "https://github.com/emacsorphanage/key-chord" :rev :newest)
-  :commands (key-chord-define key-chord-mode)
-  :config (key-chord-mode 1))
+(when my/enable-key-chords
+  (use-package key-chord
+    ;; :vc (:url "https://github.com/emacsorphanage/key-chord" :rev :newest)
+    :commands (key-chord-define key-chord-mode)
+    :config (key-chord-mode 1)))
 
 (defvar my/hyper-keys-map
   (make-sparse-keymap)

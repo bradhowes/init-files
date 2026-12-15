@@ -38,6 +38,13 @@ for what in aspell astyle coreutils grep ispell rg shellcheck shfmt; do
   brew install ${what}
 done
 
+# Install cask dependencies
+# shellcheck disable=SC2043
+for what in font-symbols-only-nerd-font; do
+  echo "-- installing ${what}"
+  brew install --cask ${what}
+done
+
 pip3 install black cmakelang pyyaml
 
 # Install Emacs

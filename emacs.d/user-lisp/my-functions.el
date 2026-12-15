@@ -8,6 +8,7 @@
 
 (require 'corfu)
 (require 'crm)
+(require 'unicode-fonts)
 ;; (require 'undo-tree)
 
 (defvar my/horizontal-scroll-repeat-map
@@ -25,11 +26,8 @@
 (autoload 'consult-info "consult")
 (autoload 'my/tmp-dir "my-env")
 
-;;;###autoload
-(defun my/after-init-emacs-init ()
-  "Custom Emacs init."
-
-  ;; Always work in the UTF-8 coding system.
+(defun my/init--use-utf8 ()
+  "Always work in the UTF-8 coding system."
   (let ((coding-system 'utf-8))
     (set-charset-priority 'unicode)
     (prefer-coding-system coding-system)
@@ -43,37 +41,58 @@
                      #'set-keyboard-coding-system
                      #'set-selection-coding-system
                      #'prefer-coding-system))
-      (funcall p coding-system)))
+      (funcall p coding-system))))
 
-  (setq read-process-output-max (* 64 1024 1024)
-	process-adaptive-read-buffering nil
-        ;; debug-on-error t
-        frame-title-format (let ((buffer-directory '(:eval (abbreviate-file-name default-directory))))
-                             (if (not (display-graphic-p))
-                                 (list (concat (system-name) " ") buffer-directory)
-                               buffer-directory))
-        load-path-filter-function #'load-path-filter-cache-directory-files)
-  (ffap-bindings)
-  (put 'narrow-to-region 'disabled nil)
-  (put 'scroll-left 'disabled nil)
-  (fset 'yes-or-no-p 'y-or-n-p)
-  (advice-add #'completing-read-multiple :filter-args #'my/crm-indicator)
-  (abbrev-mode)
-  (when (file-exists-p custom-file)
-    (load custom-file 'noerror))
+(defun my/init--setup-fonts ()
+  "Setup fonts for proper UTF-8 rendering."
 
-  (when (eq system-type 'gnu/linux)
-    (set-face-background 'default "undefined"))
+  (unicode-fonts-setup)
 
   (when (eq system-type 'darwin)
-    (custom-set-variables
-     '(insert-directory-program "gls"))
-    (when (display-graphic-p)
-      (custom-set-variables
-       '(frame-resize-pixelwise t))))
+    ;; 1. Apple Color Emoji (Emacs 28+ built-in 'emoji script)
+    (set-fontset-font t 'emoji "Apple Color Emoji" nil 'prepend)
 
-  ;; Backup strategy - from https://emacs.stackexchange.com/a/36/17097 Basically, put backup and autosave files in their
-  ;; own directories inside our own `~/tmp' directory.
+    ;; 2. Apple SF Symbols (Supplementary Private Use Area-B)
+    (set-fontset-font t '(#x100000 . #x10fffd) "SF Pro Display" nil 'prepend)
+
+    ;; 3. Nerd Font Icons (Replace "Symbols Nerd Font Mono" with your installed Nerd Font)
+    (let ((nerd-font "Symbols Nerd Font Mono"))
+      ;; Seti-UI + Custom
+      (set-fontset-font t '(#xe5fa . #xe6b5) nerd-font nil 'prepend)
+      ;; Devicons
+      (set-fontset-font t '(#xe700 . #xe7c5) nerd-font nil 'prepend)
+      ;; Font Awesome & Font Awesome Extension
+      (set-fontset-font t '(#xf000 . #xf2e0) nerd-font nil 'prepend)
+      (set-fontset-font t '(#xe200 . #xe2a9) nerd-font nil 'prepend)
+      ;; Material Design Icons
+      (set-fontset-font t '(#xf0001 . #xf1af0) nerd-font nil 'prepend)
+      ;; Weather Icons & Octicons
+      (set-fontset-font t '(#xe300 . #xe3e3) nerd-font nil 'prepend)
+      (set-fontset-font t '(#xf400 . #xf532) nerd-font nil 'prepend)
+      (set-fontset-font t '(#x2665 . #x26a1) nerd-font nil 'append)
+      ;; Powerline Symbols & Extra
+      (set-fontset-font t '(#xe0a0 . #xe0d4) nerd-font nil 'prepend)
+      ;; IEC Power Symbols & Font Logos
+      (set-fontset-font t '(#x23fb . #x23fe) nerd-font nil 'prepend)
+      (set-fontset-font t '(#xf300 . #xf372) nerd-font nil 'prepend)
+      ;; Pomicons & Codicons
+      (set-fontset-font t '(#xe000 . #xe00a) nerd-font nil 'prepend)
+      (set-fontset-font t '(#xea60 . #xebeb) nerd-font nil 'prepend))
+
+    ;; 4. General Unicode Symbols & Math Fallback
+    (set-fontset-font t 'symbol "Apple Symbols" nil 'append))
+
+  (setq face-font-rescale-alist
+        '(("Apple Color Emoji" . 0.80)
+          ("Symbols Nerd Font Mono" . 0.88)
+          ("SF Pro Display" . 0.88)
+          ("Apple Symbols")))
+  (setq inhibit-compacting-font-caches t))
+
+(defun my/init--file-backup-strategy ()
+  "File backup strategy.
+Put backup and autosave files in their own directories inside our own
+`~/tmp' directory. \(From https://emacs.stackexchange.com/a/36/17097)"
   (let* ((tmp-dir (my/tmp-dir))
          (backup-dir (file-name-as-directory (file-name-concat tmp-dir "emacs_backups")))
          (auto-saves-dir (file-name-as-directory (file-name-concat tmp-dir "emacs_autosaves")))
@@ -88,6 +107,45 @@
             tramp-backup-directory-alist `((".*" . ,backup-dir))
             tramp-auto-save-directory auto-saves-dir
             auto-save-list-file-prefix auto-saves-file-prefix)))
+
+;;;###autoload
+(defun my/after-init-emacs-init ()
+  "Custom Emacs init."
+
+  (my/init--use-utf8)
+  (my/init--setup-fonts)
+
+  (setq read-process-output-max (* 64 1024 1024)
+	process-adaptive-read-buffering nil
+        ;; debug-on-error t
+        frame-title-format (let ((buffer-directory '(:eval (abbreviate-file-name default-directory))))
+                             (if (not (display-graphic-p))
+                                 (list (concat (system-name) " ") buffer-directory)
+                               buffer-directory))
+        load-path-filter-function #'load-path-filter-cache-directory-files)
+
+  (ffap-bindings)
+  (put 'narrow-to-region 'disabled nil)
+  (put 'scroll-left 'disabled nil)
+  (fset 'yes-or-no-p 'y-or-n-p)
+
+  (advice-add #'completing-read-multiple :filter-args #'my/crm-indicator)
+  (abbrev-mode 1)
+
+  (when (file-exists-p custom-file)
+    (load custom-file 'noerror))
+
+  (when (eq system-type 'gnu/linux)
+    (set-face-background 'default "undefined"))
+
+  (when (eq system-type 'darwin)
+    (custom-set-variables
+     '(insert-directory-program "gls"))
+    (when (display-graphic-p)
+      (custom-set-variables
+       '(frame-resize-pixelwise t))))
+
+  (my/init--file-backup-strategy))
 
 ;;;###autoload
 (defun my/beginning-of-line-text (arg)

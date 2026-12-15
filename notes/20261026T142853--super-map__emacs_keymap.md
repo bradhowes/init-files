@@ -57,4 +57,3 @@ s-<left>   move-beginning-of-line
 s-<right>  move-end-of-line
 s-D        dired-at-point
 ```
-

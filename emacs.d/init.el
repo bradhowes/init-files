@@ -1,9 +1,36 @@
 ;;; init.el --- -*- lexical-binding: t; -*-
 ;;; -----1---------2---------3---------4---------5---------6---------7---------8---------9---------0---------1---------2------
 ;;; Commentary:
+;;;
+;;; Configures Emacs the way we want. Most of the content here consists of `use-package' specs and key bindings.
+;;; Additonal configuration of a package or mode is usually deferred until it is actually being used or after the
+;;; initialization phase is complete.
+;;;
 ;;; Code:
 
-;; (setq debug-on-message "Unable to activate package 'lsp-mode'.")
+;; To keep this file small, we store all customizations into their own file `custom.eld'
+(setq-default custom-file (file-name-concat (expand-file-name user-emacs-directory) "custom.eld")
+              use-package-always-defer t    ; defer loading until a hook is run or an autoloaded function is called.
+              use-package-always-ensure nil ; change to `t' to force downloading / installing if not found.
+              use-package-expand-minimally t)
+
+(use-package package
+  :defer nil ;; !!!
+  :custom
+  (package-archive-priorities '(("melpa" . 10)
+                                ("melpa-stable" . 10)
+                                ("gnu" . 15)
+                                ("nongnu" . 20)))
+  :config
+  (add-to-list 'package-archives '("melpa-stable" . "http://stable.melpa.org/packages/") t)
+  (add-to-list 'package-archives '("melpa" . "http://melpa.org/packages/") t))
+
+(use-package benchmark-init
+  :ensure t
+  :disabled t                           ; <-- change to nil to enable benchmarking
+  :config
+  ;; To disable collection of benchmark data after init is done.
+  (add-hook 'after-init-hook 'benchmark-init/deactivate))
 
 ;; Replicating much of what is in user-lisp-autoloads.el in order to silence warnings from flymake. The file is loaded
 ;; upon startup but the Elisp bytecompiler does not know about that when run in another Emacs process. I think flycheck
@@ -125,13 +152,6 @@
   (make-sparse-keymap)
   "Keymap for symbol-overlay actions.")
 
-;; To keep this file small, we put all customizations in their own file.
-(setq-default custom-file (file-name-concat (expand-file-name user-emacs-directory) "custom.eld")
-              ;; To keep this file small, minimize `use-package' content.
-              use-package-always-defer t
-              use-package-always-ensure nil ; change to `t' to force loading if not found.
-              use-package-expand-minimally t)
-
 (defalias 'repl 'my/repl
   "Legacy alias to start Elisp read/eval/print loop in current window.")
 
@@ -140,17 +160,6 @@
   (use-package filenotify)
   (setq file-notify-debug nil))
 ;; (debug-on-entry 'file-notify-add-watch)
-
-(use-package package
-  :defer nil ;; !!!
-  :custom
-  (package-archive-priorities '(("melpa" . 10)
-                                ("melpa-stable" . 10)
-                                ("gnu" . 15)
-                                ("nongnu" . 20)))
-  :config
-  (add-to-list 'package-archives '("melpa-stable" . "http://stable.melpa.org/packages/") t)
-  (add-to-list 'package-archives '("melpa" . "http://melpa.org/packages/") t))
 
 ;; NOTE: hyper use requires Karabiner-Elements mapping from 'caps_lock' to 'right_control'
 ;;
@@ -512,8 +521,7 @@
 
 (use-package markdown-ts-mode
   :mode ("\\.md\\'" "\\.mdx\\'" "\\.markdown\\'")
-  :hook ((markdown-ts-mode . my/markdown-ts-mode-hook))
-  (after-init . my/markdown-ts-setup-hook))
+  :hook ((markdown-ts-mode . my/markdown-ts-mode-hook)))
 
 (use-package yaml-ts-mode
   :mode ("\\.yaml\\'" "\\.yml\\'")
@@ -676,6 +684,10 @@ Bound to \\`C-x p s'.")
 (use-package ultra-scroll
   :commands (ultra-scroll-mode)
   :hook ((after-init . my/ultra-scroll-initialize)))
+
+;; NOTE: initialization deferred to `my/after-init-emacs-init'
+(use-package unicode-fonts
+  :ensure t)
 
 (use-package vertico
   :commands (vertico-mode)
@@ -946,9 +958,7 @@ Bound to \\`C-x p s'.")
   (apply #'my/emacs-key-bind global-map hyper-mappings)
 
   ;; Perform key-chord bindings later, after we have loaded the `custom.eld' file and we know that they are enabled.
-  (add-hook 'emacs-startup-hook (lambda ()
-                                  (my/key-chord-mode-init hyper-mappings))
-            90))
+  (add-hook 'emacs-startup-hook (lambda () (my/key-chord-mode-init hyper-mappings)) 90))
 
 ;; (keymap-set global-map "H-8 RET" #'insert-char)
 ;; (keymap-set global-map "H-8 RET" #'insert-char)

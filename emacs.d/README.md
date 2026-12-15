@@ -3,7 +3,7 @@
 Current configuration files:
 
 - [early-init.el](early-init.el) -- early steps to reduce startup times
-- [init.el](init.el) -- contains normal session configuration
+- [init.el](init.el) -- contains normal session configuration (much is deferred until first use)
 - [custom.el](custom.el) -- contains customized settings
 - [user-lisp](user-lisp) -- directory containing various mode hooks and functions
 

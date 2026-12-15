@@ -5,6 +5,7 @@
 
 (require 'markdown-ts-mode)
 (require 'markdown-ts-mode-x)
+(require 'ws-butler)
 
 ;; (use-package impatient-mode
 ;;   :ensure t
@@ -182,6 +183,7 @@ ends with the same `---' on its own line."
   (eww-open-file file))
 
 (autoload 'my/replace-region-with-calc-eval "my-functions")
+
 (defun my/markdown-ts-mode-hook ()
   "Customization hook for `markdown-ts-mode'."
   ;; (impatient-mode)
@@ -197,10 +199,10 @@ ends with the same `---' on its own line."
   (keymap-local-set "C-c <space>" #'my/markdown-make-link)
   (keymap-local-set "H-c r" #'my/markdown-render)
   (keymap-local-set "H-c H-c" #'my/markdown-render)
+  (ws-butler-mode 1)
   (flyspell-mode t))
 
-(defun my/markdown-ts-setup-hook ()
-  "Initialization hook for `markdown-ts-mode'."
+(progn
   (setq treesit-auto-install-grammar t
         treesit-enabled-modes t)
   (markdown-ts-mode-install-parsers t)
