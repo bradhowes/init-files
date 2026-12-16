@@ -318,13 +318,6 @@
           ("H-n" . consult-notes))
   :hook (after-init . my/notes-consult-notes-hook))
 
-(use-package orderless
-  :custom
-  (completion-styles '(orderless basic))
-  (completion-category-overrides '((file (styles partial-completion))
-                                   (minibuffer (orderless initials basic))))
-  (completion-category-defaults nil))
-
 (use-package cape
   :commands (cape-dabbrev cape-file cape-elisp-block)
   :bind ( :map my/hyper-c-map
@@ -573,7 +566,9 @@
 (use-package orderless
   :custom
   (completion-styles '(orderless basic))
-  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-category-overrides '((file (styles partial-completion))
+                                   (minibuffer (orderless initials basic))))
+  (completion-category-defaults nil)
   ;; Emacs 31: partial-completion behaves like substring
   (completion-pcm-leading-wildcard t))
 

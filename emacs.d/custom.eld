@@ -32,6 +32,9 @@
      ".p64fsl" ".lx64fsl" ".lx32fsl" ".dx64fsl" ".dx32fsl" ".fx64fsl" ".fx32fsl" ".sx64fsl" ".sx32fsl" ".wx64fsl"
      ".wx32fsl" ".fasl" ".ufsl" ".fsl" ".dxl" ".lo" ".la" ".gmo" ".mo" ".toc" ".aux" ".cp" ".fn" ".ky" ".pg" ".tp" ".vr"
      ".cps" ".fns" ".kys" ".pgs" ".tps" ".vrs" ".pyc" ".pyo"))
+ '(completion-ignore-case t)
+ '(completions-format 'one-column)
+ '(completions-sort 'historical)
  '(confirm-kill-emacs 'y-or-n-p)
  '(consult-dir-default-command 'consult-dir-dired)
  '(consult-dir-sort-candidates t)
@@ -107,6 +110,8 @@
  '(magit-display-buffer-function 'magit-display-buffer-same-window-except-diff-v1)
  '(major-mode-remap-alist '((python-mode . python-ts-mode)))
  '(makefile-electric-keys t)
+ '(minibuffer-prompt-properties
+   '(read-only t intangible t cursor-intangible t face minibuffer-prompt))
  '(mode-line-bell-flash-time 0.08)
  '(mode-line-compact 'long)
  '(mode-line-percent-position nil)
@@ -137,6 +142,7 @@
  '(python-indent-guess-indent-offset-verbose nil)
  '(python-indent-offset 2)
  '(pyvenv-workon ".")
+ '(read-buffer-completion-ignore-case t)
  '(read-extended-command-predicate 'command-completion-default-include-p)
  '(recentf-max-menu-items 50)
  '(recentf-max-saved-items 50)
