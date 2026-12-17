@@ -87,7 +87,7 @@
  '(epg-pinentry-mode 'loopback)
  '(exchange-point-and-mark-highlight-region nil)
  '(exec-path-from-shell-arguments '("-l"))
- '(fill-column 120)
+ '(fill-column 126)
  '(find-file-visit-truename t)
  '(flymake-inline-diagnostics nil)
  '(flyspell-correct-completing-read 'flyspell-correct-popup)

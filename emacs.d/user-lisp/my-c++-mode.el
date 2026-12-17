@@ -3,20 +3,20 @@
 ;;; Commentary:
 ;;; Code:
 
+(require 'cc-cmds)
+(require 'cc-mode)
+(require 'cc-styles)                  ; for c-setup-paragraph-variables
+(require 'c-ts-mode)
+(require 'doxygen)
+(require 'eglot)
 (require 'flyspell)
 (require 'format-all)
 (require 'indent-bars)
 
+
 (require 'my-customizations)
 (require 'my-c-mode-common)
 (require 'my-insert-block-comment)
-
-(eval-when-compile
-  (require 'cc-cmds)
-  (require 'cc-mode)
-  (require 'c-ts-mode)
-  (require 'doxygen)
-  (require 'eglot))
 
 (define-skeleton my/c++-class-skeleton
   "Insert a C++ class skeleton."
@@ -406,6 +406,52 @@ Only becomes non-nil when there is a `variable/buffer-file-name' value
                 (default-directory root))
       (start-process "cmake-refresh" " *cmake-refresh*" "cmake" "-S" "." "-B" "cmake"))))
 
+(defconst my/c++--markdown-item-regexp
+  "\\(?:[-+*]\\|[0-9]+[.)]\\|[@\\\\]\\(?:param\\|returns?\\|throws\\)\\(?:\\[[^]]*\\]\\)?\\)[ \t]+"
+  "Regexp matching a Markdown list marker and the space after it.")
+
+(defun my/c++--markdown-list-fill-prefix ()
+  "Return fill prefix if point is inside a Markdown list item in a comment."
+  (when (nth 4 (syntax-ppss))
+    (save-excursion
+      (beginning-of-line)
+      (let ((item-re (concat "\\([ \t]*\\)\\(//+[/!]?\\|/\\*+[*!]?\\)?\\([ \t]*\\)\\("
+                             my/c++--markdown-item-regexp "\\)"))
+            (stop-re "[ \t]*\\(?://+[/!]?\\|/\\*+[*!]?\\)?[ \t]*\\(?:[@\\\\].*\\)?$"))
+        (catch 'done
+          (while t
+            (cond
+             ;; Found the item's first line: build the prefix for its continuation lines.
+             ((looking-at item-re)
+              (let ((lead (or (match-string 2) "")))
+                (throw 'done
+                       (concat (match-string 1)
+                               ;; Keep `//' leaders; replace a `/*' opener with spaces.
+                               (if (string-prefix-p "//" lead) lead (make-string (length lead) ?\s))
+                               (match-string 3)
+                               (make-string (length (match-string 4)) ?\s)))))
+             ;; Blank comment line, Doxygen command, code, or top of buffer: not in a list item.
+             ((or (looking-at stop-re)
+                  (bobp)
+                  (not (save-excursion (end-of-line) (nth 4 (syntax-ppss)))))
+              (throw 'done nil)))
+            (forward-line -1)))))))
+
+(defun my/c++--markdown-with-list-prefix (orig &rest args)
+  "Call ORIG with `fill-prefix' set for Markdown list items in comments.
+Pass ARGS as arguments to ORIG."
+  (let ((fill-prefix (or fill-prefix (my/c++--markdown-list-fill-prefix))))
+    (apply orig args)))
+
+(advice-add 'c-fill-paragraph :around #'my/c++--markdown-with-list-prefix)
+(advice-add 'c-do-auto-fill   :around #'my/c++--markdown-with-list-prefix)
+
+(defun my/c++--markdown-paragraph-setup ()
+  "Make Markdown list items and Doxygen commands start a new paragraph."
+  (setq-local c-paragraph-start
+              (concat "\\(?:[ \t]*" my/c++--markdown-item-regexp "\\|[ \t]*[@\\\\]\\|$\\)"))
+  (c-setup-paragraph-variables))
+
 (defun my/c++-cc-mode-hook ()
   "Custom C++ mode hook for cc-mode."
   (require 'cc-mode)
@@ -442,6 +488,8 @@ Only becomes non-nil when there is a `variable/buffer-file-name' value
 
   (add-hook 'before-save-hook #'my/c++--cmake-note-new-file)
   (add-hook 'after-save-hook #'my/c++--cmake-refresh-compile-commands)
+
+  (my/c++--markdown-paragraph-setup)
 
   (indent-bars-mode 1)
   (local-set-key [(f1)] #'eldoc-doc-buffer)
