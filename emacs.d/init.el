@@ -480,6 +480,14 @@
                                         ; NOTE: key bindings done in the `hyper-mappings' near the end of the file
   :defer nil)                           ; NOTE: do this to get `iso-transl-ctl-x-8-map' (could do require instead)
 
+(use-package flyspell
+  :hook ((text-mode . flyspell-mode)
+         (prog-mode . flyspell-prog-mode)))
+
+(use-package flyspell-correct
+  :after flyspell
+  :bind (:map flyspell-mode-map ("C-;" . flyspell-correct-wrapper)))
+
 (use-package kkp
   :if (my/is-terminal)
   :commands (global-kkp-mode)
@@ -542,16 +550,17 @@
   :custom
   (nerd-icons-font-family "Symbols Nerd Font Mono"))
 
-(use-package nerd-icons-completion
-  :commands (nerd-icons-completion-mode))
-
-(use-package compile-multi-nerd-icons)
-
 (use-package marginalia
   :commands (marginalia-mode marginalia-cycle)
   :bind ( :map minibuffer-local-map
           ("<f1>" . marginalia-cycle))
-  :hook ((after-init . my/marginalia-initialize)))
+  :config (add-to-list 'marginalia-prompt-categories '("Callable:" . function))
+  :hook ((marginalia-mode . nerd-icons-completion-marginalia-setup)
+         (after-init . my/marginalia-initialize)))
+
+(use-package nerd-icons-completion)
+
+(use-package compile-multi-nerd-icons)
 
 (use-package nerd-icons-corfu
   :commands (nerd-icons-corfu-formatter)

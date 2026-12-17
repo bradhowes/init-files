@@ -115,6 +115,9 @@ Put backup and autosave files in their own directories inside our own
   (my/init--use-utf8)
   (my/init--setup-fonts)
 
+  (setq-default bidi-inhibit-bpa t
+                bidi-paragraph-direction 'left-to-right)
+
   (setq read-process-output-max (* 64 1024 1024)
 	process-adaptive-read-buffering nil
         ;; debug-on-error t
@@ -360,12 +363,13 @@ zero (0), so we detect that and report that as false."
 
 (autoload 'marginalia-mode "marginalia")
 (autoload 'nerd-icons-completion-mode "nerd-icons-completion")
+(autoload 'nerd-icons-completion-marginalia-setup "nerd-icons-completion")
 
 ;;;###autoload
 (defun my/marginalia-initialize ()
   "Custom marginalia init."
   (marginalia-mode 1)
-  (nerd-icons-completion-mode 1))
+  (nerd-icons-completion-marginalia-setup))
 
 ;;;###autoload
 (defun my/mark-line (&optional arg)

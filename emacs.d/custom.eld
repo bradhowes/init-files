@@ -9,6 +9,7 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(Info-additional-directory-list '("/opt/homebrew/share/info"))
+ '(Man-notify-method 'aggressive)
  '(auto-revert-buffer-list-filter 'magit-auto-revert-repository-buffer-p)
  '(auto-revert-use-notify nil)
  '(auto-save-file-name-transforms '((".*" "~/tmp/emacs_autosaves" t)))
@@ -26,13 +27,14 @@
  '(compile-multi-config
    '((python-ts-mode ("pytest" . "pytest") ("compile" . "pip3 install -U -e ."))))
  '(completion-cycle-threshold 3)
+ '(completion-ignore-case t t)
  '(completion-ignored-extensions
    '(".o" "~" ".bin" ".lbin" ".so" ".a" ".ln" ".blg" ".bbl" ".elc" ".lof" ".glo" ".idx" ".lot" ".svn/" ".hg/" ".bzr/"
      "CVS/" "_darcs/" "_MTN/" ".fmt" ".tfm" ".class" ".fas" ".lib" ".mem" ".x86f" ".sparcf" ".dfsl" ".pfsl" ".d64fsl"
      ".p64fsl" ".lx64fsl" ".lx32fsl" ".dx64fsl" ".dx32fsl" ".fx64fsl" ".fx32fsl" ".sx64fsl" ".sx32fsl" ".wx64fsl"
      ".wx32fsl" ".fasl" ".ufsl" ".fsl" ".dxl" ".lo" ".la" ".gmo" ".mo" ".toc" ".aux" ".cp" ".fn" ".ky" ".pg" ".tp" ".vr"
      ".cps" ".fns" ".kys" ".pgs" ".tps" ".vrs" ".pyc" ".pyo"))
- '(completion-ignore-case t)
+ '(completions-detailed t)
  '(completions-format 'one-column)
  '(completions-sort 'historical)
  '(confirm-kill-emacs 'y-or-n-p)
@@ -59,6 +61,7 @@
      "183dfa34e360f5bc2ee4a6b3f4236e6664f4cfce40de1d43c984e0e8fc5b51ae" default))
  '(delete-by-moving-to-trash t)
  '(delete-old-versions t)
+ '(delete-selection-mode 1)
  '(dired-auto-revert-buffer t)
  '(dired-dwim-target t)
  '(dired-isearch-filenames t)
@@ -72,6 +75,7 @@
  '(doom-modeline-selection-info nil)
  '(eat-enable-auto-line-mode t)
  '(eat-line-input-history-isearch 'dwim)
+ '(ediff-window-setup-function 'ediff-setup-widows-plain)
  '(eglot-code-action-indications nil)
  '(eglot-send-changes-idle-time 0.1)
  '(eldoc-documentation-strategy 'eldoc-documentation-compose-eagerly)
@@ -85,6 +89,7 @@
  '(fill-column 120)
  '(find-file-visit-truename t)
  '(flymake-inline-diagnostics nil)
+ '(flyspell-correct-completing-read 'flyspell-correct-popup)
  '(flyspell-mode-line-string "s ")
  '(frame-resize-pixelwise t)
  '(global-eldoc-mode t)
@@ -105,6 +110,7 @@
    '("--sug-mode=ultra" "--lang=en_US" "--run-together" "--run-together-limit=16" "--camel-case"))
  '(ispell-local-dictionary "english")
  '(kept-old-versions 10)
+ '(kill-do-not-save-duplicates t)
  '(line-move-visual nil)
  '(magit-diff-refine-hunk t)
  '(magit-display-buffer-function 'magit-display-buffer-same-window-except-diff-v1)
@@ -124,17 +130,17 @@
  '(ns-right-command-modifier 'super)
  '(ns-right-control-modifier 'hyper)
  '(package-selected-packages
-   '(ace-window benchmark-init cape char-menu cmake-mode comment-tags compile-multi compile-multi-embark
+   '(ace-window benchmark-init breadcrumb cape char-menu cmake-mode comment-tags compile-multi compile-multi-embark
                 compile-multi-nerd-icons consult-compile-multi consult-dir consult-eglot consult-lsp
                 consult-multi-compile consult-notes consult-zoxide corfu crux denote diff-hl dirvish doom-themes
                 eldoc-box embark-consult esup exec-path-from-shell expand-region fancy-compilation flymake-gradle
-                flymake-shellcheck flyover format-all git-timemachine go-mode gradle-mode helpful hyperbole indent-bars
-                inheritenv js2-mode keycast kkp kotlin-ts-mode language-id ligature lsp-sourcekit lsp-ui magit
-                marginalia mode-line-bell multiple-cursors nerd-icons nerd-icons-completion nerd-icons-corfu
-                nerd-icons-dired nerd-icons-grep nerd-icons-xref orderless org-super-agenda osx-dictionary popper pyenv
-                pyvenv pyvenv-auto rg scratch-plus shrink-path swift-helpful symbol-overlay tempel tempel-collection
-                ultra-scroll unicode-fonts vertico vundo ws-butler xclip yaml yaml-mode yasnippet yasnippet-snippets
-                zoxide))
+                flymake-shellcheck flyover flyspell-correct format-all git-timemachine go-mode gradle-mode helpful
+                hyperbole indent-bars inheritenv js2-mode keycast kkp kotlin-ts-mode language-id ligature lsp-sourcekit
+                lsp-ui magit marginalia mode-line-bell multiple-cursors nerd-icons nerd-icons-completion
+                nerd-icons-corfu nerd-icons-dired nerd-icons-grep nerd-icons-xref orderless org-super-agenda
+                osx-dictionary popper pyenv pyvenv pyvenv-auto rg scratch-plus shrink-path swift-helpful symbol-overlay
+                tempel tempel-collection ultra-scroll unicode-fonts vertico vundo ws-butler xclip yaml yaml-mode
+                yasnippet yasnippet-snippets zoxide))
  '(popper-display-control 'user)
  '(popper-reference-buffers
    '("\\*MESSAGES\\*" "Output\\*$" "\\*Async Shell Command\\*" "\\*Compile-Log\\*" "\\*Man .*\\*" "\\*eldoc\\*" help-mode
@@ -193,7 +199,8 @@
  '(view-read-only t)
  '(whitespace-line-column my/layout-cols-graphical)
  '(whitespace-style '(face trailing lines-tail empty))
- '(windmove-wrap-around t))
+ '(windmove-wrap-around t)
+ '(xref-show-definitions-function 'xref-show-definitions-completing-read))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
