@@ -51,6 +51,7 @@
  '(context-menu-mode t)
  '(copyright-query nil)
  '(copyright-year-ranges t)
+ '(corfu-cycle t)
  '(create-lockfiles nil)
  '(current-language-environment "UTF-8")
  '(custom-enabled-themes '(modus-vivendi))
@@ -219,7 +220,7 @@
  '(makefile-space ((t (:background "gray46"))))
  '(mode-line ((t (:inherit modus-themes-ui-variable-pitch :background "dark slate gray" :foreground "#ffffff" :box nil))))
  '(mode-line-active ((t (:inherit modus-themes-ui-variable-pitch :background "#505050" :foreground "#ffffff" :box (:line-width (1 . 1) :color "#959595")))))
- '(mode-line-inactive ((t (:inherit modus-themes-ui-variable-pitch :background "gray10" :foreground "gray" :box (:line-width (1 . 1) :color "grey75" :style released-button)))))
+ '(mode-line-inactive ((t (:inherit modus-themes-ui-variable-pitch :background "gray10" :foreground "gray" :box (:line-width (1 . 1) :color "grey75")))))
  '(region ((t (:extend t :background "dark violet" :foreground "#ffffff"))))
  '(show-paren-match ((t (:background "#0d0d0d" :foreground "spring green" :underline nil :weight ultra-bold)))))
 

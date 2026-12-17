@@ -9,6 +9,30 @@
 (require 'yasnippet)
 (require 'yasnippet-snippets)
 
+(defun my/elisp-expand-function-args (symbol status)
+  "Expand SYMBOL arguments when STATUS is \='finished."
+  (when (and (eq status 'finished)
+             (fboundp (intern-soft symbol))
+             (not (nth 3 (syntax-ppss)))) ; Avoid expanding inside strings
+    (let* ((sym (intern-soft symbol))
+           (arglist (help-function-arglist sym t)))
+      (when (listp arglist)
+        (let ((idx 1)
+              (snippet-parts '()))
+          (dolist (arg arglist)
+            (unless (memq arg '(&optional &rest &key &aux &body))
+              (push (format "${%d:%s}" idx arg) snippet-parts)
+              (setq idx (1+ idx))))
+          (when snippet-parts
+            (yas-expand-snippet
+             (concat " " (mapconcat #'identity (nreverse snippet-parts) " ") ")"))))))))
+
+;; Attach to elisp-completion-at-point via advice
+(advice-add 'elisp-completion-at-point :filter-return
+            (lambda (capf)
+              (when capf
+                (append capf (list :exit-function #'my/elisp-expand-function-args)))))
+
 (defun my/lisp-insert-block-comment ()
   "Insert block comment."
   (interactive)
