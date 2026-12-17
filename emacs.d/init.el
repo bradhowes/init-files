@@ -426,7 +426,7 @@
   :config
   (setq-default format-all-formatters '(("C" (astyle "--mode=c" "--style=1tbs" "--indent=spaces=2"))
                                         ("C++" (astyle "--mode=c"
-                                                       "--style=1tbs"
+                                                       "--style=webkit"
                                                        "--attach-namespaces"
                                                        "--attach-classes"
                                                        "--attach-inlines"
@@ -439,7 +439,7 @@
                                                        "--indent=spaces=2"))
                                         ("CMake" (cmake-format))
                                         ("Python" (pycodestyle "--indent-size=2"
-                                                               "--max-line-length=120"))
+                                                               "--max-line-length=126"))
                                         ("Shell" (shfmt "-i" "2" "-ci" "-bn")))))
 
 (use-package git-timemachine)
