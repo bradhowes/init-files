@@ -389,6 +389,23 @@ Prohibits spell checking in '#include' strings."
     (when (not (assoc-default name auto-mode-alist 'string-match))
       (error (format "Unexpected nil for filename '%s' -- update `init.el'" name)))))
 
+(defvar-local my/c++--cmake-is-new-file nil
+  "Non-nil if the buffer's file did not exist before this save.")
+
+(defun my/c++--cmake-note-new-file ()
+  "Flag a new C++ file in order to rebuild cmake/compile_commands.json.
+Only becomes non-nil when there is a `variable/buffer-file-name' value
+*and* the file does not yet exist."
+  (setq my/c++--cmake-is-new-file (and buffer-file-name (not (file-exists-p buffer-file-name)))))
+
+(defun my/c++--cmake-refresh-compile-commands ()
+  "Regenerate cmake/compile_commands.json after the first save of a new file."
+  (when my/c++--cmake-is-new-file
+    (setq my/c++--cmake-is-new-file nil)
+    (when-let* ((root (locate-dominating-file default-directory "cmake/compile_commands.json"))
+                (default-directory root))
+      (start-process "cmake-refresh" " *cmake-refresh*" "cmake" "-S" "." "-B" "cmake"))))
+
 (defun my/c++-cc-mode-hook ()
   "Custom C++ mode hook for cc-mode."
   (require 'cc-mode)
@@ -422,6 +439,9 @@ Prohibits spell checking in '#include' strings."
   (if my/use-c-ts-mode
       (my/c++-c-ts-mode-hook)
     (my/c++-cc-mode-hook))
+
+  (add-hook 'before-save-hook #'my/c++--cmake-note-new-file)
+  (add-hook 'after-save-hook #'my/c++--cmake-refresh-compile-commands)
 
   (indent-bars-mode 1)
   (local-set-key [(f1)] #'eldoc-doc-buffer)
