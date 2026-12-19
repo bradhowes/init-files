@@ -6,6 +6,7 @@
 (require 'c-ts-mode)
 (require 'doxygen)
 (require 'font-lock)
+(require 'project)
 
 (autoload 'my/fontify-braces "my-fontify-braces")
 (autoload 'subword-backward "subword")
@@ -15,7 +16,7 @@
                         '(("\\<\\(constexpr\\|final\\|noexcept\\|nullptr\\)\\>" . 'font-lock-keyword-face)))
 
 (define-skeleton my/c-include-statement
-  "Sekeleton C/C++/ObjC include statement.
+  "Skeleton C/C++/ObjC include statement.
 Inserts #include\"\" and leaves
 the insertion point between the double-quotation marks. Use a PREFIx to insert
 <> instead of \"\"."
@@ -121,84 +122,75 @@ Otherwise, attempt to open the an include file."
   (interactive)
   (my/c-expand-include-file (function find-file-other-frame)))
 
-(defun my/c-find-file-with-extension (base extensions default)
+(defun my/c--find-file-with-extension (base extensions default)
   "Attempt to locate a file called BASE.
 Look for files with an extension found in the list of
 EXTENSIONS. If the list is empty, use DEFAULT as the extension."
-  (if (null extensions)
-      (concat base "." default)
-    (let ((filename (concat base "." (car extensions))))
-      (if (file-exists-p filename)
-	  filename
-	(my/c-find-file-with-extension base (cdr extensions) default)))))
+  (let ((found (seq-find (lambda (e)
+                           (let ((path (file-name-with-extension base e)))
+                             (if (file-exists-p path)
+                                 path
+                               nil)))
+                         extensions)))
+    (if found
+        found
+      (file-name-with-extension base default))))
 
-(defun my/c-make-twin-file ()
+(defun my/c--find-file-with-extension-in-project (files file extensions)
+  "Attempt to locate a file called FILE in FILES.
+Iterates over the extension in EXTENSIONS and checks for an entry in FILES that
+ends with the candidate. If EXTENSIONS is empty or no match in FILES is found,
+create a file name with DEFAULT as the extension."
+  (let ((candidates (mapcar (lambda (ext) (file-name-with-extension file ext)) extensions)))
+    (seq-filter (lambda (file)
+                  (seq-filter (lambda (can)
+                                (string-suffix-p can file t))
+                              candidates))
+                files)))
+
+(defun my/c--twin-file-path ()
   "Locate the twin of the current source file.
-For instance, if the current
-file has `cc' for its extension, attempt to locate and edit a file with the
-same name but with an extension of `h'. Support C/C++/ObjC file extensions."
-  (let ((extension (file-name-extension (buffer-file-name)))
-	(sans (file-name-sans-extension (buffer-file-name))))
-    (if (string-match "[hH][xp]*" extension)
+For instance, if the current file
+has `cc' for its extension, attempt to locate and edit a file with the
+same name but with an extension of `h'. Supports C/C++/ObjC file
+extensions.
 
-	;; Apparently the current source file is an include file. Use the
-	;; file's mode to define the suffixes that the implementation file may
-	;; have.
-	;;
-	(cond
-	 ((string-equal "ObjC" mode-name)
-	  (my/c-find-file-with-extension sans '("m" "mm") "mm"))
-	 ((string-equal "C++" mode-name)
-	  (my/c-find-file-with-extension sans '("cc" "cpp" "cxx" "C") "cc"))
-	 (t
-	  (my/c-find-file-with-extension sans
-					 '("cc" "cpp" "c" "C" "cp" "m" "mm")
-					 "cc")))
-      ;;
-      ;; Search for an include file with various suffixes.
-      ;;
-      (my/c-find-file-with-extension sans '("h" "hxx" "hpp" "H") "h"))))
-
-(defvar my/make-next-file-name-generator
-  (function my/c-make-twin-file)
-  "Ha.")
-
-(defun my/c-twin-file ()
-  "Locate another file with the same basename as the current one."
-  (let* ((sans (file-name-sans-extension (buffer-file-name)))
-	 (files (directory-files (file-name-directory (buffer-file-name)) t
-				 (concat "^" (file-name-nondirectory sans)
-					 "\\.[chp]+$")))
-	 (count (length files))
-	 (index 0)
-	 (found nil))
-
-    ;; Locate the entry that matches the current file name. We will return the
-    ;; one following it.
-    ;;
-    (if (< count 2)
-	(my/c-make-twin-file)
-      (while (and (not found) (< index count))
-	(if (string-equal (buffer-file-name) (elt files index))
-	    (setq found (+ index 1)))
-	(setq index (+ index 1)))
-      (if found
-          (elt files (% found count))))))
+Returns a file path to use with `find-file'."
+  (let* ((file (file-name-nondirectory (buffer-file-name)))
+         (alternates (if (string-match "[hH][hxp]*" (file-name-extension file))
+                         ;; Include file
+	                 (cond
+	                  ((string-match "ObjC" mode-name) '(("m" "mm") "mm"))
+	                  ((string-match "C++.*" mode-name) '(("cc" "cpp" "cxx" "C" "mm") "cc"))
+	                  (t '(("cc" "cpp" "c" "C" "cp" "m" "mm") "cc")))
+                       ;; Source file.
+	               (cond
+	                ((string-match "ObjC" mode-name) '(("h" "hh") "h"))
+	                ((string-match "C++.*" mode-name) '(("hh" "hpp" "hxx" "HH") "hh"))
+	                (t '(("h" "hh" "hpp" "hxx" "H" "HH") "h"))))))
+    (if (project-current)
+        (let ((found (my/c--find-file-with-extension-in-project (project-files (project-current))
+                                                                file
+                                                                (car alternates))))
+          (if found
+              (car found)
+            (file-name-with-extension file (cadr alternates))))
+      (my/c--find-file-with-extension file (car alternates) (cadr alternates)))))
 
 (defun my/c-find-twin ()
   "Locate the twin of the current buffer and show in the current window."
   (interactive)
-  (find-file (my/c-twin-file)))
+  (find-file (my/c--twin-file-path)))
 
 (defun my/c-find-twin-other-window ()
   "Locate the twin of the current buffer and show in another window."
   (interactive)
-  (find-file-other-window (my/c-twin-file)))
+  (find-file-other-window (my/c--twin-file-path)))
 
 (defun my/c-find-twin-other-frame ()
   "Locate the twin of the current buffer and show in another frame."
   (interactive)
-  (find-file-other-frame (my/c-twin-file)))
+  (find-file-other-frame (my/c--twin-file-path)))
 
 (defun my/convert-to-c++ ()
   "Convert the contents of the current buffer to one that represents C++ code."
@@ -291,59 +283,68 @@ If POS is nil, the current point is used."
 			 (downcase class)
 			 ".html")))
 
-(defvar my/oob-directory-name "build" "The name of the directory to look for.")
+(defvar-local my/c-oos-build-directory-name nil
+  "The name of the directory used for an out-of-source build.
+It is expected to exist in the root of the project as defined
+by `(project-root (project-current))'.")
 
-(defun my/get-build-directory (file-name)
-  "Locate the build directory for FILE-NAME."
-  (let* ((dir (file-name-directory (file-truename file-name)))
-	 (build (file-name-concat dir my/oob-directory-name))
-	 (found nil)
-	 (bit nil)
-	 (bits '()))
+(defun my/c-has-oos-build-directory-p ()
+  "Determine if there is an out-of-source build directory to use."
+  (let* ((proj (project-current))
+         (root (when proj (project-root proj))))
+    (and proj
+         root
+         my/c-oos-build-directory-name
+         (file-exists-p (file-name-concat root my/c-oos-build-directory-name)))))
 
-    ;;
-    ;; Walk up the directory path looking for something called 'build'.
-    ;; Remember the directories we left before finding it.
-    ;;
-    (while (and (not (file-exists-p build))
-		(not (string-equal dir "/")))
-      (setq dir (directory-file-name dir)
-	    bit (file-name-nondirectory dir)
-	    bits (cons bit bits)
-	    dir (file-name-directory dir)
-	    build (file-name-concat dir my/oob-directory-name)))
+(defun my/c-get-oos-build-directory (path)
+  "Locate the out-of-source build directory for PATH.
+Only valid if `my/c-has-oos-build-directory-p' is T, otherwise nil is returned.
+Expects that source hierarchy is mirrored in the build hierarchy, but will also
+try to move up the hierarchy until a match is made or until the out-of-source
+build directory is reached."
+  (when (my/c-has-oos-build-directory-p)
+    ;; `my/c-oss-build-directory-name' is not nil due to check above.
+    (let* ((root (file-name-as-directory (file-truename (project-root (project-current)))))
+           (build-root (file-name-as-directory (file-name-concat root my/c-oos-build-directory-name)))
+           (dir (file-name-directory (file-truename path)))
+           (build-dir (string-replace root build-root dir)))
+      (while (and (not (file-exists-p build-dir))
+                  (not (string= build-dir root)))
+        (setq build-dir (file-name-directory (directory-file-name build-dir))))
+      build-dir)))
 
-    ;;
-    ;; Try and go down the same directory path but starting in the 'build'
-    ;; directory (only if it exists of course). This will handle the case when
-    ;; the 'build' directory is inside the top-level source directory.
-    ;;
-    (while (and (not (null bits))
-		(file-exists-p build))
-      (setq found build
-	    build (file-name-concat (file-name-as-directory build) (car bits))
-	    bits (cdr bits)))
+(defun my/c-get-oos-compile-command (path)
+  "Create a custom `make' command for PATH.
+The returned make command will change directory to the appropriate build
+directory for the given PATH before beginning the `make' process."
+  (if (or (null path)
+          (null (project-current))
+          (file-exists-p "Makefile")
+          (file-exists-p "makefile")
+          (file-exists-p "GNUMakefile"))
+      "make"
+    (if-let* ((build-dir (my/c-get-oos-build-directory path)))
+        (concat "make -C " build-dir)
+      "make")))
 
-    ;;
-    ;; If we have some remaining directory bits and the last checked directory
-    ;; did not exist, try again. This will catch instances where the build
-    ;; directory and the source directory are in the same parent directory.
-    ;;
-    (when (and bits found (not (file-exists-p build)))
-      (setq build found)
-      (while (and (not (null bits))
-		  (file-exists-p build))
-	(setq found build
-	      build (file-name-concat (file-name-as-directory build) (car bits))
-	      bits (cdr bits))))
+(defun my/c-get-oos-compile-command-for-buffer ()
+  "Create a custom `make' command for buffer file.
+The returned make command will change directory to the appropriate build
+directory for the given PATH before beginning the `make' process."
+  (my/c-get-oos-compile-command (buffer-file-name)))
 
-    ;;
-    ;; Final check to see if the last build directory is valid.
-    ;;
-    (when (file-exists-p build)
-      (setq found build))
+(defun my/c-use-oos-compile-command (path)
+  "Use custom build command for PATH if it exists."
+  (set (make-local-variable 'compile-command) (my/c-get-oos-compile-command path)))
 
-    found))
+(defun my/c-update-oos-compile-command ()
+  "Update the `compile-command' after updating local variables."
+  (my/c-use-oos-compile-command (buffer-file-name)))
+
+(defun my/c-oos-rebuild-compile-commands ()
+  "Invoke cmake to regenerate the compile_commands.json file."
+  (call-process-shell-command (concat "cd " (project-root (project-current)) "&& cmake -S . -B cmake")))
 
 ;; (defun my/open-block-c-mode (id action context)
 ;;   "Add new line after inserting pair of braces.
@@ -396,18 +397,9 @@ If POS is nil, the current point is used."
   (keymap-local-set "C-c 5" 'my/c-c-c-5-keymap)
   (keymap-local-set "C-c 5 i" #'my/c-find-include-file-other-frame)
 
-  ;; (unless (or (null buffer-file-name)
-  ;;             (file-exists-p "Makefile")
-  ;;             (file-exists-p "makefile")
-  ;;             (file-exists-p "GNUMakefile"))
-  ;;   (let ((build-directory (my/get-build-directory buffer-file-name)))
-  ;;     (if build-directory
-  ;;       (set (make-local-variable 'compile-command)
-  ;;            (concat "make -C " build-directory)))))
-
   ;; (semantic-mode 1)
-
-  ;;
+  (my/c-use-oos-compile-command (buffer-file-name))
+  (add-hook 'hack-local-variables-hook #'my/c-update-oos-compile-command)
   ;; No IMenu support in IDL files.
   ;;
   (unless (string-equal (file-name-extension (buffer-name)) "idl")

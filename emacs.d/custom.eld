@@ -25,15 +25,16 @@
  '(compilation-auto-jump-to-first-error nil)
  '(compilation-scroll-output t)
  '(compile-multi-config
-   '((python-ts-mode ("pytest" . "pytest") ("compile" . "pip3 install -U -e ."))))
+   '((python-ts-mode ("pytest" . "pytest") ("compile" . "pip3 install -U -e ."))
+     (t ("Fun" . #'my/c-oos-rebuild-compile-commands))))
  '(completion-cycle-threshold 3)
  '(completion-ignore-case t t)
  '(completion-ignored-extensions
-   '(".o" "~" ".bin" ".lbin" ".so" ".a" ".ln" ".blg" ".bbl" ".elc" ".lof" ".glo" ".idx" ".lot" ".svn/" ".hg/" ".bzr/"
-     "CVS/" "_darcs/" "_MTN/" ".fmt" ".tfm" ".class" ".fas" ".lib" ".mem" ".x86f" ".sparcf" ".dfsl" ".pfsl" ".d64fsl"
-     ".p64fsl" ".lx64fsl" ".lx32fsl" ".dx64fsl" ".dx32fsl" ".fx64fsl" ".fx32fsl" ".sx64fsl" ".sx32fsl" ".wx64fsl"
-     ".wx32fsl" ".fasl" ".ufsl" ".fsl" ".dxl" ".lo" ".la" ".gmo" ".mo" ".toc" ".aux" ".cp" ".fn" ".ky" ".pg" ".tp" ".vr"
-     ".cps" ".fns" ".kys" ".pgs" ".tps" ".vrs" ".pyc" ".pyo"))
+   '(".o" "~" ".bin" ".lbin" ".so" ".a" ".ln" ".blg" ".bbl" ".elc" ".lof" ".glo" ".idx" ".lot" ".svn/" ".hg/" ".bzr/" "CVS/"
+     "_darcs/" "_MTN/" ".fmt" ".tfm" ".class" ".fas" ".lib" ".mem" ".x86f" ".sparcf" ".dfsl" ".pfsl" ".d64fsl" ".p64fsl"
+     ".lx64fsl" ".lx32fsl" ".dx64fsl" ".dx32fsl" ".fx64fsl" ".fx32fsl" ".sx64fsl" ".sx32fsl" ".wx64fsl" ".wx32fsl" ".fasl"
+     ".ufsl" ".fsl" ".dxl" ".lo" ".la" ".gmo" ".mo" ".toc" ".aux" ".cp" ".fn" ".ky" ".pg" ".tp" ".vr" ".cps" ".fns" ".kys"
+     ".pgs" ".tps" ".vrs" ".pyc" ".pyo"))
  '(completions-detailed t)
  '(completions-format 'one-column)
  '(completions-sort 'historical)
@@ -132,16 +133,15 @@
  '(ns-right-control-modifier 'hyper)
  '(package-selected-packages
    '(ace-window benchmark-init breadcrumb cape char-menu cmake-mode comment-tags compile-multi compile-multi-embark
-                compile-multi-nerd-icons consult-compile-multi consult-dir consult-eglot consult-lsp
-                consult-multi-compile consult-notes consult-zoxide corfu crux denote diff-hl dirvish doom-themes
-                eldoc-box embark-consult esup exec-path-from-shell expand-region fancy-compilation flymake-gradle
-                flymake-shellcheck flyover flyspell-correct format-all git-timemachine go-mode gradle-mode helpful
-                hyperbole indent-bars inheritenv js2-mode keycast kkp kotlin-ts-mode language-id ligature lsp-sourcekit
-                lsp-ui magit marginalia mode-line-bell multiple-cursors nerd-icons nerd-icons-completion
-                nerd-icons-corfu nerd-icons-dired nerd-icons-grep nerd-icons-xref orderless org-super-agenda
-                osx-dictionary popper pyenv pyvenv pyvenv-auto rg scratch-plus shrink-path swift-helpful symbol-overlay
-                tempel tempel-collection ultra-scroll unicode-fonts vertico vundo ws-butler xclip yaml yaml-mode
-                yasnippet yasnippet-snippets zoxide))
+                compile-multi-nerd-icons consult-compile-multi consult-dir consult-eglot consult-lsp consult-multi-compile
+                consult-notes consult-zoxide corfu crux denote diff-hl dirvish doom-themes eldoc-box embark-consult esup
+                exec-path-from-shell expand-region fancy-compilation flymake-gradle flymake-shellcheck flyover
+                flyspell-correct format-all git-timemachine go-mode gradle-mode helpful hyperbole indent-bars inheritenv
+                js2-mode keycast kkp kotlin-ts-mode language-id ligature lsp-sourcekit lsp-ui magit marginalia mode-line-bell
+                multiple-cursors nerd-icons nerd-icons-completion nerd-icons-corfu nerd-icons-dired nerd-icons-grep
+                nerd-icons-xref orderless org-super-agenda osx-dictionary popper pyenv pyvenv pyvenv-auto rg scratch-plus
+                shrink-path swift-helpful symbol-overlay tempel tempel-collection ultra-scroll unicode-fonts vertico vundo
+                ws-butler xclip yaml yaml-mode yasnippet yasnippet-snippets zoxide))
  '(popper-display-control 'user)
  '(popper-reference-buffers
    '("\\*MESSAGES\\*" "Output\\*$" "\\*Async Shell Command\\*" "\\*Compile-Log\\*" "\\*Man .*\\*" "\\*eldoc\\*" help-mode
@@ -157,9 +157,17 @@
  '(repeat-mode t)
  '(resize-mini-windows t)
  '(ring-bell-function 'mode-line-bell-flash)
- '(safe-local-variable-directories '("/Users/howes/src/Mine/init-files"))
+ '(safe-local-variable-directories
+   '("/Users/howes/Developer/Mine/DSPHeaders/" "/Users/howes/src/Mine/init-files"))
  '(safe-local-variable-values
-   '((no-byte-compile t) (compile-multi-default-directory lambda nil "~/Developer/Mine/sidecar")
+   '((compile-multi-default-directory lambda nil "~/Developer/Mine/DSPHeaders")
+     (compile-multi-config
+      (t
+       (#("cmake" 0 1 (compile-multi--task "rm -rf build && cmake -S . -G 'Unix Makefiles' -B cmake"))
+        . "rm -rf build && cmake -S . -G 'Unix Makefiles' -B cmake")
+       (#("compile" 0 1 (compile-multi--task "cd build && make -j 8")) . "cd build && make -j 8")))
+     (my/c-oos-build-directory-name "cmake") (no-byte-compile t)
+     (compile-multi-default-directory lambda nil "~/Developer/Mine/sidecar")
      (compile-multi-config
       (t ("cmake" . "rm -rf build && mkdir build && cd build && cmake ..") ("compile" . "cd build && make -j 8")))
      (compile-multi-default-directory lambda nil "~/src/python-project")
