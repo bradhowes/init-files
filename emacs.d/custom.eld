@@ -25,8 +25,8 @@
  '(compilation-auto-jump-to-first-error nil)
  '(compilation-scroll-output t)
  '(compile-multi-config
-   '((python-ts-mode ("pytest" . "pytest") ("compile" . "pip3 install -U -e ."))
-     (t ("Fun" . #'my/c-oos-rebuild-compile-commands))))
+   '((python-ts-mode ("python:test" . "pytest") ("compile" . "pip3 install -U -e ."))
+     (t ("make" . "make"))))
  '(completion-cycle-threshold 3)
  '(completion-ignore-case t t)
  '(completion-ignored-extensions

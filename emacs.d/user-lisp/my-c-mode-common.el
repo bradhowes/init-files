@@ -343,7 +343,7 @@ directory for the given PATH before beginning the `make' process."
   (my/c-use-oos-compile-command (buffer-file-name)))
 
 (defun my/c-oos-rebuild-compile-commands ()
-  "Invoke cmake to regenerate the compile_commands.json file."
+  "Invoke CMake to regenerate the compile_commands.json file."
   (call-process-shell-command (concat "cd " (project-root (project-current)) "&& cmake -S . -B cmake")))
 
 ;; (defun my/open-block-c-mode (id action context)
